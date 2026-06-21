@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ResumAI · 智能简历定制</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f3ef;
+  --surface:#ffffff;
+  --surface2:#faf9f7;
+  --border:#e6e2d9;
+  --border2:#d0ccc1;
+  --text:#1c1a17;
+  --muted:#6b6760;
+  --hint:#a09d97;
+  --purple:#4f46b8;
+  --purple-d:#3d379a;
+  --purple-l:#eeedf8;
+  --purple-m:#7b74d4;
+  --teal:#0f8f68;
+  --teal-l:#e3f5ee;
+  --amber:#b87215;
+  --amber-l:#faeeda;
+  --red:#b83232;
+  --red-l:#fdeaea;
+  --r:12px;--r2:8px;--r3:6px;
+  --shadow:0 1px 3px rgba(0,0,0,0.07),0 1px 2px rgba(0,0,0,0.05);
+}
+html,body{height:100%;font-family:'Inter',sans-serif;font-size:14px;line-height:1.6;background:var(--bg);color:var(--text)}
+
+/* scrollbar */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:10px}
+
+/* layout */
+.app{display:grid;grid-template-columns:220px 1fr;height:100vh;overflow:hidden}
+.sidebar{background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto}
+.main{display:flex;flex-direction:column;overflow:hidden}
+
+/* sidebar */
+.brand{padding:20px 18px 16px;border-bottom:1px solid var(--border)}
+.brand-logo{display:flex;align-items:center;gap:8px}
+.brand-icon{width:32px;height:32px;background:var(--purple);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px}
+.brand-name{font-size:16px;font-weight:600;color:var(--text);letter-spacing:-0.4px}
+.brand-sub{font-size:11px;color:var(--hint);margin-top:2px;padding-left:40px}
+.nav{padding:10px 10px;flex:1}
+.nav-section{font-size:10px;font-weight:600;color:var(--hint);text-transform:uppercase;letter-spacing:0.08em;padding:12px 8px 4px}
+.nav-btn{width:100%;display:flex;align-items:center;gap:9px;padding:8px 10px;background:none;border:none;border-radius:var(--r3);font-size:13px;color:var(--muted);cursor:pointer;text-align:left;transition:all 0.15s;font-family:inherit}
+.nav-btn:hover{color:var(--text);background:var(--bg)}
+.nav-btn.active{color:var(--purple);font-weight:500;background:var(--purple-l)}
+.nav-btn i{font-size:16px;width:18px;text-align:center}
+.nav-sep{height:1px;background:var(--border);margin:6px 8px}
+.sidebar-footer{padding:14px 18px;border-top:1px solid var(--border)}
+.api-status{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--hint)}
+.api-dot{width:7px;height:7px;border-radius:50%;background:#ccc;flex-shrink:0}
+.api-dot.ok{background:var(--teal)}
+.api-dot.err{background:var(--red)}
+
+/* topbar */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;border-bottom:1px solid var(--border);background:var(--surface);flex-shrink:0}
+.topbar-left{display:flex;align-items:center;gap:10px}
+.topbar h1{font-size:15px;font-weight:600;letter-spacing:-0.2px}
+.topbar-badge{font-size:11px;background:var(--purple-l);color:var(--purple);padding:3px 10px;border-radius:20px;font-weight:500}
+
+/* pages */
+.page{display:none;flex:1;overflow-y:auto;padding:24px}
+.page.active{display:block}
+
+/* cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card-title{font-size:13px;font-weight:600;margin-bottom:4px}
+.card-sub{font-size:12px;color:var(--hint)}
+
+/* hints */
+.hint{background:var(--purple-l);border-radius:var(--r2);padding:11px 14px;font-size:12.5px;color:var(--purple);line-height:1.65;margin-bottom:16px;display:flex;gap:8px}
+.hint i{font-size:15px;flex-shrink:0;margin-top:1px}
+.hint-amber{background:var(--amber-l);color:var(--amber)}
+.hint-teal{background:var(--teal-l);color:var(--teal)}
+
+/* form */
+.field{margin-bottom:12px}
+.label{font-size:11px;font-weight:600;color:var(--muted);margin-bottom:5px;display:flex;align-items:center;gap:5px;text-transform:uppercase;letter-spacing:0.04em}
+.label .req{color:var(--red);font-size:13px;line-height:1}
+.label .tip{font-size:10px;font-weight:400;color:var(--hint);text-transform:none;letter-spacing:0}
+input[type=text],input[type=password],textarea,select{
+  width:100%;padding:9px 11px;border:1px solid var(--border2);border-radius:var(--r3);
+  background:var(--surface2);color:var(--text);font-size:13px;font-family:inherit;
+  resize:vertical;outline:none;transition:border 0.15s,box-shadow 0.15s;line-height:1.5
+}
+input[type=text]:focus,input[type=password]:focus,textarea:focus,select:focus{
+  border-color:var(--purple-m);box-shadow:0 0 0 3px rgba(79,70,184,0.1)
+}
+textarea{min-height:76px}
+.field-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field-grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+
+/* tags input */
+.tags-wrap{display:flex;flex-wrap:wrap;gap:5px;padding:7px 10px;border:1px solid var(--border2);border-radius:var(--r3);background:var(--surface2);min-height:40px;cursor:text;transition:border 0.15s}
+.tags-wrap:focus-within{border-color:var(--purple-m);box-shadow:0 0 0 3px rgba(79,70,184,0.1)}
+.tag{font-size:11px;background:var(--purple-l);color:var(--purple);padding:3px 9px;border-radius:20px;display:flex;align-items:center;gap:4px}
+.tag button{background:none;border:none;color:var(--purple-m);cursor:pointer;font-size:13px;line-height:1;padding:0;opacity:0.7}
+.tag button:hover{opacity:1}
+.tags-input{border:none;background:none;outline:none;font-size:13px;color:var(--text);min-width:80px;flex:1;padding:1px 0}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--r3);font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all 0.15s;font-family:inherit;white-space:nowrap}
+.btn:disabled{opacity:0.5;cursor:not-allowed;pointer-events:none}
+.btn-primary{background:var(--purple);color:#fff}
+.btn-primary:hover{background:var(--purple-d)}
+.btn-primary:active{transform:scale(0.98)}
+.btn-ghost{background:none;border:1px solid var(--border2);color:var(--muted)}
+.btn-ghost:hover{color:var(--text);background:var(--bg);border-color:var(--border2)}
+.btn-danger{background:none;border:1px solid #f0aaaa;color:var(--red)}
+.btn-danger:hover{background:var(--red-l)}
+.btn-teal{background:var(--teal);color:#fff}
+.btn-teal:hover{background:#0a7558}
+.btn-sm{padding:5px 11px;font-size:12px}
+
+/* exp list items */
+.exp-item{display:flex;align-items:flex-start;gap:12px;padding:13px 14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);margin-bottom:8px;transition:border-color 0.15s}
+.exp-item:hover{border-color:var(--border2)}
+.exp-icon{width:36px;height:36px;background:var(--purple-l);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--purple);font-size:17px;flex-shrink:0;margin-top:1px}
+.exp-body{flex:1;min-width:0}
+.exp-title{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exp-meta{font-size:11px;color:var(--hint);margin-top:1px}
+.exp-result{font-size:11px;color:var(--teal);margin-top:4px;line-height:1.4}
+.exp-tags-row{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.exp-tag{font-size:10px;padding:2px 8px;border-radius:20px;background:var(--purple-l);color:var(--purple);font-weight:500}
+.exp-actions{display:flex;gap:6px;flex-shrink:0}
+
+/* company style picker */
+.style-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.style-card{border:1.5px solid var(--border);border-radius:var(--r2);padding:12px;cursor:pointer;transition:all 0.15s;background:var(--surface2)}
+.style-card:hover{border-color:var(--purple-m);background:var(--surface)}
+.style-card.selected{border-color:var(--purple);background:var(--purple-l)}
+.style-name{font-size:12px;font-weight:600;color:var(--text);margin-bottom:3px}
+.style-desc{font-size:10.5px;color:var(--hint);line-height:1.45;margin-bottom:6px}
+.style-tags{display:flex;flex-wrap:wrap;gap:3px}
+.style-tag{font-size:10px;padding:2px 7px;border-radius:20px;background:var(--bg);color:var(--muted)}
+.style-card.selected .style-tag{background:rgba(79,70,184,0.12);color:var(--purple)}
+.style-card.selected .style-name{color:var(--purple)}
+
+/* jd keywords */
+.kw-list{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.kw{font-size:11px;padding:3px 10px;border-radius:20px;background:var(--amber-l);color:var(--amber);font-weight:500}
+
+/* steps */
+.steps{display:flex;align-items:center;margin-bottom:22px}
+.step{display:flex;align-items:center;gap:7px}
+.step-num{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;background:var(--surface);color:var(--muted);flex-shrink:0;transition:all 0.2s}
+.step-label{font-size:12px;color:var(--hint);font-weight:500}
+.step.active .step-num{background:var(--purple);border-color:var(--purple);color:#fff}
+.step.active .step-label{color:var(--purple)}
+.step.done .step-num{background:var(--teal);border-color:var(--teal);color:#fff}
+.step.done .step-label{color:var(--teal)}
+.step-line{flex:1;height:1px;background:var(--border);margin:0 8px}
+
+/* output */
+.output-wrap{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r2);padding:16px;font-size:13px;line-height:1.85;color:var(--text);white-space:pre-wrap;min-height:140px;max-height:520px;overflow-y:auto;font-family:'Inter',sans-serif}
+.output-wrap strong,.output-wrap b{font-weight:600}
+.match-pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--teal);background:var(--teal-l);padding:5px 13px;border-radius:20px}
+
+/* section headers */
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sec-title{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em}
+
+/* empty */
+.empty{text-align:center;padding:40px 20px;color:var(--hint)}
+.empty i{font-size:36px;display:block;margin-bottom:10px;opacity:0.35}
+.empty p{font-size:13px;line-height:1.6}
+
+/* divider */
+.divider{height:1px;background:var(--border);margin:16px 0}
+
+/* loading dots */
+.loading-dots::after{content:'';animation:dots 1.2s steps(3,end) infinite}
+@keyframes dots{0%{content:''}33%{content:'.'}66%{content:'..'}100%{content:'...'}}
+
+/* history card */
+.history-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.history-meta{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.history-title{font-size:13px;font-weight:600;flex:1}
+.history-preview{background:var(--surface2);border-radius:var(--r3);padding:12px;font-size:12px;color:var(--muted);white-space:pre-wrap;line-height:1.7;max-height:140px;overflow:hidden;position:relative}
+.history-preview::after{content:'';position:absolute;bottom:0;left:0;right:0;height:40px;background:linear-gradient(transparent,var(--surface2))}
+.history-actions{display:flex;gap:6px;justify-content:flex-end;margin-top:10px}
+
+/* settings */
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border)}
+.setting-row:last-child{border-bottom:none}
+.setting-label{font-size:13px;font-weight:500}
+.setting-desc{font-size:11px;color:var(--hint);margin-top:2px}
+
+/* scrollable form area */
+.page-inner{max-width:780px}
+
+@media(max-width:640px){
+  .app{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .field-grid2,.field-grid3{grid-template-columns:1fr}
+  .style-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">
+        <div class="brand-icon"><i class="ti ti-file-cv"></i></div>
+        <span class="brand-name">ResumAI</span>
+      </div>
+      <div class="brand-sub">智能简历定制</div>
+    </div>
+    <nav class="nav">
+      <div class="nav-section">核心功能</div>
+      <button class="nav-btn active" onclick="showPage('library')" id="nav-library">
+        <i class="ti ti-database"></i>经历库
+      </button>
+      <button class="nav-btn" onclick="showPage('generate')" id="nav-generate">
+        <i class="ti ti-sparkles"></i>生成简历
+      </button>
+      <div class="nav-sep"></div>
+      <div class="nav-section">管理</div>
+      <button class="nav-btn" onclick="showPage('history')" id="nav-history">
+        <i class="ti ti-file-text"></i>历史简历
+      </button>
+      <button class="nav-btn" onclick="showPage('settings')" id="nav-settings">
+        <i class="ti ti-settings"></i>设置
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="api-status">
+        <div class="api-dot" id="api-dot"></div>
+        <span id="api-status-text">未配置 API Key</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1 id="page-title">经历库</h1>
+        <span class="topbar-badge" id="topbar-badge" style="display:none"></span>
+      </div>
+      <div id="topbar-action"></div>
+    </div>
+
+    <!-- ==================== PAGE: LIBRARY ==================== -->
+    <div class="page active" id="page-library">
+      <div class="page-inner">
+        <div class="hint">
+          <i class="ti ti-bulb"></i>
+          <div>录入越详细，AI 生成效果越好。把每段经历拆成<strong>动作、规模、方法、结果、影响</strong>分别填写，同一段经历在不同岗位 JD 下 AI 会自动侧重不同维度。</div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+            <div>
+              <div class="card-title" id="form-heading">添加新经历</div>
+              <div class="card-sub">工作经历 / 项目 / 实习 / 在校经历均可录入</div>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="collapseForm()" id="collapse-btn" style="display:none">
+              <i class="ti ti-chevron-up"></i>收起
+            </button>
+          </div>
+
+          <div id="exp-form">
+            <div class="field-grid2">
+              <div class="field">
+                <label class="label"><span class="req">*</span>职位 / 项目名称</label>
+                <input type="text" id="exp-role" placeholder="产品经理 / 增长黑客项目">
+              </div>
+              <div class="field">
+                <label class="label">公司 / 组织</label>
+                <input type="text" id="exp-company" placeholder="阿里巴巴 / 自主项目">
+              </div>
+            </div>
+            <div class="field-grid3">
+              <div class="field">
+                <label class="label">开始时间</label>
+                <input type="text" id="exp-start" placeholder="2021.06">
+              </div>
+              <div class="field">
+                <label class="label">结束时间</label>
+                <input type="text" id="exp-end" placeholder="2024.03 / 至今">
+              </div>
+              <div class="field">
+                <label class="label">团队规模</label>
+                <input type="text" id="exp-teamsize" placeholder="15人 / 独立负责">
+              </div>
+            </div>
+            <div class="field">
+              <label class="label">具体做了什么 <span class="tip">— 动作层面，用动词开头，越细越好</span></label>
+              <textarea id="exp-actions" placeholder="例：主导用户增长模块从0到1，设计A/B测试框架，协调工程/设计/数据三个团队同步推进，每周向VP汇报进展，制定用户分层策略..."></textarea>
+            </div>
+            <div class="field">
+              <label class="label">量化结果 <span class="tip">— 有数字尽量写数字</span></label>
+              <textarea id="exp-results" placeholder="例：DAU从12万增至40万（+233%），转化率从2.1%升至5.4%，3个月内完成，获年度最佳项目奖..." style="min-height:60px"></textarea>
+            </div>
+            <div class="field-grid2">
+              <div class="field">
+                <label class="label">工具 / 技术 / 方法论</label>
+                <textarea id="exp-tools" placeholder="SQL、Python、Amplitude、Figma、AARRR、OKR、用户访谈..." style="min-height:60px"></textarea>
+              </div>
+              <div class="field">
+                <label class="label">软性影响 <span class="tip">— 决策推动 / 带人 / 跨部门</span></label>
+                <textarea id="exp-soft" placeholder="推动公司增长团队扩编至20人，培养2名初级PM，影响Q3产品战略..." style="min-height:60px"></textarea>
+              </div>
+            </div>
+            <div class="field">
+              <label class="label">技能标签 <span class="tip">— 输入后按 Enter 添加</span></label>
+              <div class="tags-wrap" id="tags-wrap" onclick="document.getElementById('tag-input').focus()">
+                <input class="tags-input" id="tag-input" placeholder="产品管理、数据分析、用户增长...">
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px">
+              <button class="btn btn-ghost" onclick="resetForm()"><i class="ti ti-x"></i>清空</button>
+              <button class="btn btn-primary" onclick="saveExp()"><i class="ti ti-device-floppy"></i><span id="save-btn-text">保存经历</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec-hdr">
+          <div class="sec-title">已录入经历 <span id="exp-count" style="color:var(--hint);font-weight:400"></span></div>
+        </div>
+        <div id="exp-list"></div>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE: GENERATE ==================== -->
+    <div class="page" id="page-generate">
+      <div class="page-inner">
+        <div class="steps" id="gen-steps">
+          <div class="step active" id="s1"><div class="step-num">1</div><span class="step-label">选公司风格</span></div>
+          <div class="step-line"></div>
+          <div class="step" id="s2"><div class="step-num">2</div><span class="step-label">输入 JD</span></div>
+          <div class="step-line"></div>
+          <div class="step" id="s3"><div class="step-num">3</div><span class="step-label">生成 & 下载</span></div>
+        </div>
+
+        <!-- step 1 -->
+        <div id="gen-s1">
+          <div class="sec-title" style="margin-bottom:10px">这份简历要投哪类公司？</div>
+          <div class="style-grid" id="style-grid"></div>
+          <div class="field" style="margin-top:4px">
+            <label class="label">具体公司名称 <span class="tip">— 可选，用于个性化措辞</span></label>
+            <input type="text" id="target-company" placeholder="例：阿里巴巴、Goldman Sachs、某初创...">
+          </div>
+          <div style="display:flex;justify-content:flex-end;margin-top:8px">
+            <button class="btn btn-primary" onclick="goStep(2)">下一步 <i class="ti ti-arrow-right"></i></button>
+          </div>
+        </div>
+
+        <!-- step 2 -->
+        <div id="gen-s2" style="display:none">
+          <div class="field">
+            <label class="label"><span class="req">*</span>粘贴职位描述 (JD)</label>
+            <textarea id="jd-input" style="min-height:180px" placeholder="把招聘网站上的完整 JD 粘贴进来，AI 会自动提取关键要求并与你的经历库匹配..." oninput="parseKW()"></textarea>
+          </div>
+          <div id="kw-section" style="display:none">
+            <div class="sec-title" style="margin-bottom:6px">自动识别的关键要求</div>
+            <div class="kw-list" id="kw-list"></div>
+          </div>
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+            <button class="btn btn-ghost" onclick="goStep(1)"><i class="ti ti-arrow-left"></i> 上一步</button>
+            <button class="btn btn-primary" onclick="startGenerate()" id="gen-btn">
+              <i class="ti ti-sparkles"></i>AI 生成简历
+            </button>
+          </div>
+        </div>
+
+        <!-- step 3 -->
+        <div id="gen-s3" style="display:none">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="sec-title">生成结果</div>
+              <span class="match-pill" id="match-pill" style="display:none"><i class="ti ti-check"></i><span id="match-num"></span></span>
+            </div>
+            <div style="display:flex;gap:7px;flex-wrap:wrap">
+              <button class="btn btn-ghost btn-sm" onclick="goStep(2)"><i class="ti ti-refresh"></i> 重新生成</button>
+              <button class="btn btn-ghost btn-sm" onclick="copyOutput()"><i class="ti ti-copy"></i> 复制</button>
+              <button class="btn btn-teal btn-sm" onclick="saveToHistory()"><i class="ti ti-device-floppy"></i> 保存</button>
+            </div>
+          </div>
+          <div class="output-wrap" id="output-wrap">等待生成...</div>
+          <div id="gen-tips" style="margin-top:12px;display:none">
+            <div class="hint hint-teal">
+              <i class="ti ti-info-circle"></i>
+              <div>简历已生成。建议复制后粘贴到 Word 或 Notion 做最终排版。如对某段描述不满意，可以回到上一步调整 JD 重新生成。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE: HISTORY ==================== -->
+    <div class="page" id="page-history">
+      <div class="page-inner">
+        <div id="history-list"></div>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE: SETTINGS ==================== -->
+    <div class="page" id="page-settings">
+      <div class="page-inner">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:4px">AI 接口配置</div>
+          <div class="card-sub" style="margin-bottom:16px">使用阿里云百炼平台（DashScope）的 API</div>
+
+          <div class="field">
+            <label class="label">API Key</label>
+            <div style="display:flex;gap:8px">
+              <input type="password" id="api-key-input" placeholder="sk-xxxxxxxxxxxxxxxxxxxxxxxx" style="flex:1">
+              <button class="btn btn-primary" onclick="saveApiKey()"><i class="ti ti-check"></i>保存</button>
+            </div>
+            <div style="font-size:11px;color:var(--hint);margin-top:5px">
+              前往 <a href="https://bailian.console.aliyun.com/" target="_blank" style="color:var(--purple)">阿里云百炼控制台</a> → API-KEY 管理 → 创建 API Key
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="field">
+            <label class="label">使用的模型</label>
+            <select id="model-select">
+              <option value="qwen-plus">qwen-plus（推荐，性价比高）</option>
+              <option value="qwen-max">qwen-max（效果最好，费用较高）</option>
+              <option value="qwen-turbo">qwen-turbo（最快，适合测试）</option>
+            </select>
+            <div style="font-size:11px;color:var(--hint);margin-top:5px">新用户有免费额度，qwen-plus 每千 token 约 ¥0.004</div>
+          </div>
+
+          <div id="api-test-result" style="margin-top:12px;display:none"></div>
+          <div style="margin-top:12px">
+            <button class="btn btn-ghost" onclick="testApi()"><i class="ti ti-plug"></i>测试连接</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:4px">数据管理</div>
+          <div class="card-sub" style="margin-bottom:16px">所有数据存储在本地浏览器，不会上传到任何服务器</div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">导出经历库</div>
+              <div class="setting-desc">导出为 JSON 文件，可用于备份或迁移到其他设备</div>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="exportData()"><i class="ti ti-download"></i> 导出</button>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">导入经历库</div>
+              <div class="setting-desc">从之前导出的 JSON 文件中恢复数据</div>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="document.getElementById('import-file').click()"><i class="ti ti-upload"></i> 导入</button>
+            <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-label" style="color:var(--red)">清空所有数据</div>
+              <div class="setting-desc">删除经历库、历史简历（不可恢复）</div>
+            </div>
+            <button class="btn btn-danger btn-sm" onclick="clearAll()"><i class="ti ti-trash"></i> 清空</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:8px">使用说明</div>
+          <div style="font-size:13px;color:var(--muted);line-height:1.8">
+            <p><strong style="color:var(--text)">第一步</strong>：在「经历库」录入你所有的工作经历、项目、实习经历，字段越详细越好</p>
+            <p style="margin-top:6px"><strong style="color:var(--text)">第二步</strong>：在「生成简历」选择目标公司类型，粘贴 JD，点击生成</p>
+            <p style="margin-top:6px"><strong style="color:var(--text)">第三步</strong>：复制生成的简历内容，粘贴到 Word / Notion 做排版后递交</p>
+            <p style="margin-top:6px"><strong style="color:var(--text)">数据安全</strong>：所有数据只存在你的浏览器本地（localStorage），不会上传任何服务器</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+let experiences = JSON.parse(localStorage.getItem('rai_exp') || '[]');
+let historyList = JSON.parse(localStorage.getItem('rai_history') || '[]');
+let currentTags = [];
+let editingId = null;
+let selectedStyle = null;
+let currentStep = 1;
+
+function save(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+
+// ============================================================
+// COMPANY STYLES
+// ============================================================
+const STYLES = [
+  {
+    id: 'bigtech', name: '互联网大厂', icon: 'ti-building-skyscraper',
+    desc: '结果导向，关键词密度高，量化数据突出',
+    tags: ['阿里', '字节', '腾讯', '美团', '京东'],
+    prompt: `写作风格：互联网大厂简历风格。
+要求：强调量化结果和业务规模；每个要点都要有数据支撑（DAU、GMV、转化率等）；使用 STAR 结构（情境→任务→行动→结果）；关键词与 JD 高度匹配；动词开头，简洁有力；突出数据驱动决策、跨团队协作、快速迭代。
+避免：空洞的形容词、没有数字的成果描述。`
+  },
+  {
+    id: 'consulting', name: '外资咨询', icon: 'ti-briefcase',
+    desc: 'STAR 结构，逻辑清晰，影响力和解决方案导向',
+    tags: ['McKinsey', 'BCG', 'Bain', '四大'],
+    prompt: `写作风格：外资咨询简历风格。
+要求：严格 STAR 结构（问题识别→分析框架→解决方案→可量化影响）；措辞正式专业，体现结构化思维；突出跨团队领导力、客户/业务价值、方法论运用；使用专业商业词汇（如"战略洞察"、"价值链分析"、"利益相关方管理"）。
+避免：过于口语化、缺乏逻辑链条的描述。`
+  },
+  {
+    id: 'finance', name: '金融机构', icon: 'ti-chart-line',
+    desc: '格式保守，措辞精确，强调合规与风险意识',
+    tags: ['高盛', '摩根', '投行', '基金', '银行'],
+    prompt: `写作风格：金融机构简历风格。
+要求：格式严谨保守；避免过于时髦或互联网化的词汇；强调准确性、专业判断和风险意识；突出合规经验、监管理解；数字精确（不要约数）；体现稳健、严谨的工作态度。
+避免：过于创业化的表达、不确定数字、过度夸大。`
+  },
+  {
+    id: 'startup', name: '初创公司', icon: 'ti-rocket',
+    desc: '主动性强，全栈视角，强调主人翁意识和速度',
+    tags: ['早期创业', '天使轮', 'B轮前', 'VC背景'],
+    prompt: `写作风格：初创公司简历风格。
+要求：展现主动探索和全栈能力（"从0到1"经历尤为重要）；突出快速迭代、主人翁意识、结果导向；语气灵活有活力，不必过于正式；强调独立判断和快速学习能力；体现对业务本质的理解，而非只是执行。
+避免：过于官僚化的表达、强调流程而非结果。`
+  },
+  {
+    id: 'foreign', name: '外企（非咨询）', icon: 'ti-world',
+    desc: 'Global mindset，跨文化协作，国际化视野',
+    tags: ['Google', '微软', 'Apple', 'Meta', '宝洁'],
+    prompt: `写作风格：外资企业（科技/消费品）简历风格。
+要求：展现国际视野和跨文化协作经验；体现 Global mindset 和标准化流程遵守；突出英文工作环境经历（如有）；使用国际化的商业语言；强调创新、用户导向、数据驱动决策。
+避免：过于本土化或体制化的表达。`
+  },
+  {
+    id: 'state', name: '国企 / 体制内', icon: 'ti-building',
+    desc: '稳重务实，强调集体贡献和组织荣誉',
+    tags: ['央企', '国企', '政府', '事业单位', '银行'],
+    prompt: `写作风格：国企/体制内简历风格。
+要求：措辞稳重务实、政治正确；强调服从组织安排、集体主义精神；突出荣誉奖励（优秀党员、先进个人等）；体现长期稳定贡献；如有党建、思想政治工作经历请突出；避免过于商业化或创业化的表达。
+语气：低调谦逊，不夸大个人作用，强调团队和组织的力量。`
+  }
+];
+
+// ============================================================
+// INIT
+// ============================================================
+(function init() {
+  // render style cards
+  const grid = document.getElementById('style-grid');
+  STYLES.forEach(s => {
+    const el = document.createElement('div');
+    el.className = 'style-card';
+    el.id = 'sc-' + s.id;
+    el.innerHTML = `<div class="style-name"><i class="ti ${s.icon}" style="margin-right:5px;vertical-align:-2px"></i>${s.name}</div><div class="style-desc">${s.desc}</div><div class="style-tags">${s.tags.slice(0,3).map(t=>`<span class="style-tag">${t}</span>`).join('')}</div>`;
+    el.onclick = () => {
+      selectedStyle = s;
+      document.querySelectorAll('.style-card').forEach(x => x.classList.remove('selected'));
+      el.classList.add('selected');
+    };
+    grid.appendChild(el);
+  });
+
+  // tag input
+  const tagInput = document.getElementById('tag-input');
+  tagInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ',') {
+      e.preventDefault();
+      const v = e.target.value.trim().replace(/,$/, '');
+      if (v && !currentTags.includes(v)) addTag(v);
+      e.target.value = '';
+    } else if (e.key === 'Backspace' && !e.target.value && currentTags.length) {
+      removeTag(currentTags[currentTags.length - 1]);
+    }
+  });
+
+  // restore api key
+  const savedKey = localStorage.getItem('rai_apikey') || '';
+  if (savedKey) document.getElementById('api-key-input').value = savedKey;
+  const savedModel = localStorage.getItem('rai_model') || 'qwen-plus';
+  document.getElementById('model-select').value = savedModel;
+
+  updateApiStatus();
+  renderExpList();
+  renderHistory();
+})();
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.getElementById('nav-' + name).classList.add('active');
+  const titles = { library: '经历库', generate: '生成简历', history: '历史简历', settings: '设置' };
+  document.getElementById('page-title').textContent = titles[name] || '';
+  const badge = document.getElementById('topbar-badge');
+  if (name === 'library' && experiences.length) {
+    badge.style.display = '';
+    badge.textContent = experiences.length + ' 条经历';
+  } else {
+    badge.style.display = 'none';
+  }
+  if (name === 'history') renderHistory();
+}
+
+// ============================================================
+// TAG HELPERS
+// ============================================================
+function addTag(t) {
+  currentTags.push(t);
+  const span = document.createElement('span');
+  span.className = 'tag'; span.dataset.tag = t;
+  span.innerHTML = `${t}<button onclick="removeTag('${t.replace(/'/g,"\\'")}')">×</button>`;
+  document.getElementById('tags-wrap').insertBefore(span, document.getElementById('tag-input'));
+}
+function removeTag(t) {
+  currentTags = currentTags.filter(x => x !== t);
+  document.querySelector(`.tag[data-tag="${t}"]`)?.remove();
+}
+
+// ============================================================
+// EXPERIENCE CRUD
+// ============================================================
+function saveExp() {
+  const role = document.getElementById('exp-role').value.trim();
+  if (!role) { alert('请填写职位 / 项目名称'); return; }
+  const exp = {
+    id: editingId || Date.now().toString(),
+    role, company: document.getElementById('exp-company').value.trim(),
+    start: document.getElementById('exp-start').value.trim(),
+    end: document.getElementById('exp-end').value.trim(),
+    teamsize: document.getElementById('exp-teamsize').value.trim(),
+    actions: document.getElementById('exp-actions').value.trim(),
+    results: document.getElementById('exp-results').value.trim(),
+    tools: document.getElementById('exp-tools').value.trim(),
+    soft: document.getElementById('exp-soft').value.trim(),
+    tags: [...currentTags]
+  };
+  if (editingId) {
+    const idx = experiences.findIndex(e => e.id === editingId);
+    if (idx > -1) experiences[idx] = exp;
+  } else {
+    experiences.unshift(exp);
+  }
+  save('rai_exp', experiences);
+  resetForm();
+  renderExpList();
+}
+
+function resetForm() {
+  ['exp-role','exp-company','exp-start','exp-end','exp-teamsize','exp-actions','exp-results','exp-tools','exp-soft']
+    .forEach(id => document.getElementById(id).value = '');
+  currentTags = [];
+  document.querySelectorAll('#tags-wrap .tag').forEach(el => el.remove());
+  document.getElementById('tag-input').value = '';
+  editingId = null;
+  document.getElementById('form-heading').textContent = '添加新经历';
+  document.getElementById('save-btn-text').textContent = '保存经历';
+}
+
+function editExp(id) {
+  const exp = experiences.find(e => e.id === id);
+  if (!exp) return;
+  editingId = id;
+  document.getElementById('exp-role').value = exp.role || '';
+  document.getElementById('exp-company').value = exp.company || '';
+  document.getElementById('exp-start').value = exp.start || '';
+  document.getElementById('exp-end').value = exp.end || '';
+  document.getElementById('exp-teamsize').value = exp.teamsize || '';
+  document.getElementById('exp-actions').value = exp.actions || '';
+  document.getElementById('exp-results').value = exp.results || '';
+  document.getElementById('exp-tools').value = exp.tools || '';
+  document.getElementById('exp-soft').value = exp.soft || '';
+  currentTags = [];
+  document.querySelectorAll('#tags-wrap .tag').forEach(el => el.remove());
+  (exp.tags || []).forEach(t => addTag(t));
+  document.getElementById('form-heading').textContent = '编辑经历';
+  document.getElementById('save-btn-text').textContent = '更新保存';
+  document.getElementById('exp-form').scrollIntoView({ behavior: 'smooth' });
+}
+
+function deleteExp(id) {
+  if (!confirm('确定删除这条经历？')) return;
+  experiences = experiences.filter(e => e.id !== id);
+  save('rai_exp', experiences);
+  renderExpList();
+}
+
+function renderExpList() {
+  const el = document.getElementById('exp-list');
+  document.getElementById('exp-count').textContent = experiences.length ? `（${experiences.length} 条）` : '';
+  if (!experiences.length) {
+    el.innerHTML = '<div class="empty"><i class="ti ti-inbox"></i><p>还没有录入任何经历<br>从上方表单开始添加</p></div>';
+    return;
+  }
+  el.innerHTML = experiences.map(e => `
+    <div class="exp-item">
+      <div class="exp-icon"><i class="ti ti-briefcase"></i></div>
+      <div class="exp-body">
+        <div class="exp-title">${e.role}${e.company ? ` · ${e.company}` : ''}</div>
+        <div class="exp-meta">${[e.start, e.end].filter(Boolean).join(' — ')}${e.teamsize ? ` · ${e.teamsize}` : ''}</div>
+        ${e.results ? `<div class="exp-result">${e.results.slice(0,80)}${e.results.length>80?'…':''}</div>` : ''}
+        ${e.tags?.length ? `<div class="exp-tags-row">${e.tags.map(t=>`<span class="exp-tag">${t}</span>`).join('')}</div>` : ''}
+      </div>
+      <div class="exp-actions">
+        <button class="btn btn-ghost btn-sm" onclick="editExp('${e.id}')"><i class="ti ti-edit"></i></button>
+        <button class="btn btn-danger btn-sm" onclick="deleteExp('${e.id}')"><i class="ti ti-trash"></i></button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// GENERATE FLOW
+// ============================================================
+function goStep(n) {
+  if (n === 2 && !selectedStyle) { alert('请先选择公司类型'); return; }
+  if (n === 2 && !experiences.length) { alert('请先在「经历库」录入至少一条经历'); return; }
+  currentStep = n;
+  ['gen-s1','gen-s2','gen-s3'].forEach((id,i) => {
+    document.getElementById(id).style.display = i === (n-1) ? 'block' : 'none';
+  });
+  for (let i = 1; i <= 3; i++) {
+    const el = document.getElementById('s'+i);
+    el.className = 'step' + (i < n ? ' done' : i === n ? ' active' : '');
+  }
+}
+
+const KW_LIST = ['产品经理','增长','数据分析','A/B测试','跨团队','协作','Python','SQL','用户研究','项目管理','战略规划','用户增长','商业分析','竞品分析','ROI','敏捷','Scrum','OKR','KPI','领导力','PMO','运营','推荐算法','机器学习','AI','英文','沟通能力','设计思维','MVP','商业模式','融资','To B','To C','SaaS','平台生态'];
+
+function parseKW() {
+  const jd = document.getElementById('jd-input').value;
+  if (jd.length < 40) { document.getElementById('kw-section').style.display='none'; return; }
+  const found = KW_LIST.filter(k => jd.includes(k));
+  if (found.length) {
+    document.getElementById('kw-section').style.display = 'block';
+    document.getElementById('kw-list').innerHTML = found.map(k=>`<span class="kw">${k}</span>`).join('');
+  }
+}
+
+async function startGenerate() {
+  const jd = document.getElementById('jd-input').value.trim();
+  if (!jd) { alert('请粘贴 JD 内容'); return; }
+  const apiKey = localStorage.getItem('rai_apikey');
+  if (!apiKey) { alert('请先在「设置」页面配置阿里云 API Key'); showPage('settings'); return; }
+
+  goStep(3);
+  const out = document.getElementById('output-wrap');
+  document.getElementById('match-pill').style.display = 'none';
+  document.getElementById('gen-tips').style.display = 'none';
+  out.innerHTML = '<span class="loading-dots">AI 正在分析 JD 并匹配你的经历</span>';
+
+  const model = localStorage.getItem('rai_model') || 'qwen-plus';
+  const targetCompany = document.getElementById('target-company').value.trim();
+
+  const expText = experiences.map(e => `
+【${e.role}${e.company ? ` @ ${e.company}` : ''}】${e.start || ''}${e.end ? ' ~ ' + e.end : ''}${e.teamsize ? ' | 团队：' + e.teamsize : ''}
+▸ 具体行动：${e.actions || '（未填）'}
+▸ 量化结果：${e.results || '（未填）'}
+▸ 工具/方法：${e.tools || '（未填）'}
+▸ 软性影响：${e.soft || '（未填）'}
+▸ 技能标签：${(e.tags||[]).join('、') || '无'}
+`).join('\n---\n');
+
+  const systemPrompt = `你是一位顶级的职业顾问，专精于为求职者定制简历。
+你需要根据求职者的原始经历素材和目标职位的 JD，生成一份高度匹配、可直接递交的简历内容。
+${selectedStyle ? selectedStyle.prompt : ''}
+输出规则：只输出简历正文，不要加任何解释或前言。`;
+
+  const userPrompt = `## 目标公司风格：${selectedStyle?.name || '通用'}
+${targetCompany ? `目标公司：${targetCompany}` : ''}
+
+## 职位描述 (JD)
+${jd}
+
+## 我的经历素材库
+${expText}
+
+## 输出要求
+1. 从经历库中挑选与 JD 最相关的经历（不必全用，选最匹配的 2-4 段）
+2. 按照${selectedStyle?.name || '专业'}风格重写每条经历，突出与 JD 最相关的维度
+3. 每段经历写 2-4 个要点，每点以"•"开头
+4. 语言精炼，动词开头，尽量保留或推算出数字
+5. 最后一行单独写：匹配度：XX% | 核心匹配点：关键词1、关键词2、关键词3
+
+## 输出格式
+**[职位名称] @ [公司] | [时间段]**
+• 要点1
+• 要点2
+• 要点3
+
+（依次列出所有选用的经历段落）
+
+---
+匹配度：XX% | 核心匹配点：关键词1、关键词2、关键词3`;
+
+  try {
+    const resp = await fetch('https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`
+      },
+      body: JSON.stringify({
+        model,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt }
+        ],
+        max_tokens: 2000,
+        temperature: 0.7
+      })
+    });
+
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({}));
+      throw new Error(err.error?.message || `HTTP ${resp.status}`);
+    }
+
+    const data = await resp.json();
+    const text = data.choices?.[0]?.message?.content || '生成失败，请重试';
+    out.textContent = text;
+
+    const matchLine = text.match(/匹配度[：:]\s*(\d+)%/);
+    if (matchLine) {
+      document.getElementById('match-num').textContent = '匹配度 ' + matchLine[1] + '%';
+      document.getElementById('match-pill').style.display = 'inline-flex';
+    }
+    document.getElementById('gen-tips').style.display = 'block';
+
+  } catch(e) {
+    out.innerHTML = `<span style="color:var(--red)">生成失败：${e.message}</span>\n\n请检查：\n1. API Key 是否正确\n2. 阿里云账户是否有余额\n3. 网络连接是否正常`;
+  }
+}
+
+function copyOutput() {
+  const text = document.getElementById('output-wrap').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = event.target.closest('.btn');
+    const orig = btn.innerHTML;
+    btn.innerHTML = '<i class="ti ti-check"></i> 已复制';
+    setTimeout(() => btn.innerHTML = orig, 1500);
+  });
+}
+
+function saveToHistory() {
+  const content = document.getElementById('output-wrap').textContent;
+  if (!content || content.includes('等待生成') || content.includes('生成失败')) return;
+  const item = {
+    id: Date.now().toString(),
+    date: new Date().toLocaleString('zh-CN'),
+    style: selectedStyle?.name || '通用',
+    company: document.getElementById('target-company').value || '未指定',
+    jd: document.getElementById('jd-input').value.slice(0, 200),
+    content
+  };
+  historyList.unshift(item);
+  if (historyList.length > 30) historyList = historyList.slice(0, 30);
+  save('rai_history', historyList);
+  const btn = event.target.closest('.btn');
+  const orig = btn.innerHTML;
+  btn.innerHTML = '<i class="ti ti-check"></i> 已保存';
+  setTimeout(() => btn.innerHTML = orig, 1500);
+}
+
+// ============================================================
+// HISTORY
+// ============================================================
+function renderHistory() {
+  const el = document.getElementById('history-list');
+  if (!historyList.length) {
+    el.innerHTML = '<div class="empty"><i class="ti ti-file-off"></i><p>还没有保存过简历<br>生成后点「保存」即可</p></div>';
+    return;
+  }
+  el.innerHTML = historyList.map(h => `
+    <div class="history-card">
+      <div class="history-meta">
+        <div class="history-title">${h.company} · <span style="color:var(--purple)">${h.style}</span></div>
+        <span style="font-size:11px;color:var(--hint)">${h.date}</span>
+        <button class="btn btn-danger btn-sm" onclick="deleteHistory('${h.id}')"><i class="ti ti-trash"></i></button>
+      </div>
+      <div class="history-preview">${h.content.slice(0,300)}${h.content.length>300?'…':''}</div>
+      <div class="history-actions">
+        <button class="btn btn-ghost btn-sm" onclick="copyHistory('${h.id}')"><i class="ti ti-copy"></i> 复制全文</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function deleteHistory(id) {
+  if (!confirm('确定删除？')) return;
+  historyList = historyList.filter(h => h.id !== id);
+  save('rai_history', historyList);
+  renderHistory();
+}
+
+function copyHistory(id) {
+  const h = historyList.find(x => x.id === id);
+  if (h) navigator.clipboard.writeText(h.content).then(() => alert('已复制到剪贴板'));
+}
+
+// ============================================================
+// SETTINGS
+// ============================================================
+function saveApiKey() {
+  const key = document.getElementById('api-key-input').value.trim();
+  const model = document.getElementById('model-select').value;
+  localStorage.setItem('rai_apikey', key);
+  localStorage.setItem('rai_model', model);
+  updateApiStatus();
+  alert('已保存');
+}
+
+function updateApiStatus() {
+  const key = localStorage.getItem('rai_apikey');
+  const dot = document.getElementById('api-dot');
+  const txt = document.getElementById('api-status-text');
+  if (key) {
+    dot.className = 'api-dot ok';
+    txt.textContent = 'API Key 已配置';
+  } else {
+    dot.className = 'api-dot err';
+    txt.textContent = '未配置 API Key';
+  }
+}
+
+async function testApi() {
+  const key = localStorage.getItem('rai_apikey');
+  if (!key) { alert('请先保存 API Key'); return; }
+  const model = document.getElementById('model-select').value;
+  const resultEl = document.getElementById('api-test-result');
+  resultEl.style.display = 'block';
+  resultEl.innerHTML = '<div class="hint hint-amber"><i class="ti ti-loader ti-spin"></i><div>测试中...</div></div>';
+  try {
+    const resp = await fetch('https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` },
+      body: JSON.stringify({ model, messages: [{ role: 'user', content: '回复"连接成功"三个字' }], max_tokens: 20 })
+    });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const data = await resp.json();
+    const reply = data.choices?.[0]?.message?.content || '';
+    resultEl.innerHTML = `<div class="hint hint-teal"><i class="ti ti-check"></i><div>连接成功！模型回复：${reply}</div></div>`;
+    document.getElementById('api-dot').className = 'api-dot ok';
+  } catch(e) {
+    resultEl.innerHTML = `<div class="hint" style="background:var(--red-l);color:var(--red)"><i class="ti ti-x"></i><div>连接失败：${e.message}</div></div>`;
+  }
+}
+
+function exportData() {
+  const data = { experiences, history: historyList, exportedAt: new Date().toISOString() };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `resumai-backup-${new Date().toLocaleDateString('zh-CN').replace(/\//g,'-')}.json`;
+  a.click();
+}
+
+function importData(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (data.experiences) { experiences = data.experiences; save('rai_exp', experiences); }
+      if (data.history) { historyList = data.history; save('rai_history', historyList); }
+      renderExpList(); renderHistory();
+      alert(`导入成功：${experiences.length} 条经历，${historyList.length} 条历史简历`);
+    } catch {
+      alert('文件格式错误，请选择正确的备份文件');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function clearAll() {
+  if (!confirm('确定清空所有数据？此操作不可恢复！')) return;
+  ['rai_exp','rai_history'].forEach(k => localStorage.removeItem(k));
+  experiences = []; historyList = [];
+  renderExpList(); renderHistory();
+  alert('已清空');
+}
+</script>
+</body>
+</html>
